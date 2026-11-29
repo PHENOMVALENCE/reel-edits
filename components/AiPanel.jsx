@@ -77,7 +77,7 @@ export default function AiPanel({ api, settings, setSettings, status, setStatus,
           <span>To let Claude edit, add <code>ANTHROPIC_API_KEY</code> to the server environment (<code>.env.local</code> locally, project settings when deployed) and restart.</span>
         </div>
       )}
-      {status?.openApiBlocked && <p className="error">AI features are off in production until <code>REEL_ACCESS_TOKEN</code> is set on the server.</p>}
+      {status?.configured && status?.openApiBlocked && <p className="error">AI features are off in production until <code>REEL_ACCESS_TOKEN</code> is set on the server.</p>}
       {status?.configured && (
         <p className="hint">Using a {status.credential === 'workload_identity' ? 'workload identity token' : 'Claude API key'} held on the server.</p>
       )}
