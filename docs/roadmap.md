@@ -6,6 +6,12 @@ Each phase should land as a small pull request with its acceptance gate.
 
 Everything runs in the browser and the app is hosted as a static Vercel Hobby site. It covers clip and photo import, three style presets, a frame-accurate rules planner with beat snapping, ten transitions and five effects, hook and ending titles, the Claude copy-paste planner, a shot editor, a live preview, and an in-browser 1080×1920 H.264/AAC MP4 export. The acceptance check was a headless-Chrome run that produced a 60.0 s, 1,800-frame MP4 from mixed portrait and landscape clips, two photos and a 120 BPM track, with 29 of 46 cuts on the beat.
 
+## Shipped: Claude reel pipeline (`feat/claude-reel-pipeline`)
+
+`pipeline/` is a Python worker that watches an inbox, has Claude Code (on the user's own subscription) review clips, plan a beat-synced EDL and critique the draft, then renders slow motion, kinetic type, word-aligned speaker captions, a ducked and arranged soundtrack and a branded end card. It came out of a real church highlight edit. The acceptance check was reproducing that 64 s reel from 18 clips, a 2-hour sermon recording with its transcript, and a 6/8 gospel track. The music analysis found the hand-picked drop, breakdown and ending within 0.06 s, and all three sermon lines aligned word by word. The unit tests cover plan validation, music arrangement, grid detection, transcripts and the Claude wrapper; an end-to-end test renders two revisions from synthetic media.
+
+Next for the pipeline: face-aware crops instead of Claude's cx/cy estimates; uploading finished revisions to a shared folder or chat; a small web dashboard for notes and approvals; per-project style profiles learned from reference reels.
+
 ## Next for the phone app
 
 | Proposed pull request | Deliverable | Acceptance gate |

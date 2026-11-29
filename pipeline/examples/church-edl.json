@@ -1,0 +1,34 @@
+{"title":"Kingdom: The Light of the World","notes":"Montage over the build, opening line over the breakdown, title on the drop, service in order, celebration finale.",
+"voice_lines":[
+ {"id":"L1","source":"sermon","start":4632.82,"end":4653.12,"text":"People of God, you are the light of the world. The world is waiting for you.","emphasis":["God","light","world","waiting"]},
+ {"id":"L2","source":"sermon","start":4672.2,"end":4688.7,"text":"Jesus did not declare and say you will become the light of the world. But he said you are right now the light of the world.","emphasis":["Jesus","become","right","now"]},
+ {"id":"L3","source":"sermon","start":5479.1,"end":5494.31,"text":"The Bible says, Arise and shine for your light has come.","emphasis":["Bible","arise","shine","come"]}],
+"sections":[
+ {"kind":"montage","bars":3,"flash_words":["WORSHIP","WORD","PRAYER","FELLOWSHIP"],"shots":[
+  {"clip":"C004","src":7,"beats":1,"speed":0.5,"zoom":1.3,"cy":0.55,"fx":["zin"]},{"clip":"C013","src":1,"beats":1,"speed":0.5,"fx":["whip"]},
+  {"clip":"C001","src":0.3,"beats":1,"speed":0.5,"fx":["rgb"]},{"clip":"C011","src":3,"beats":1,"speed":0.5,"fx":["zin"]},
+  {"clip":"C006","src":1,"beats":1,"speed":0.5,"fx":["spin"]},{"clip":"C014","src":0.3,"beats":1,"speed":0.5,"fx":["whip"]},
+  {"clip":"C005","src":8,"beats":1,"speed":0.5,"fx":["zin"]},{"clip":"C002","src":0.5,"beats":1,"speed":0.5,"fx":["rgb"]},
+  {"clip":"C003","src":3,"beats":0.5,"speed":0.25,"fx":["zin"]},{"clip":"C012","src":0.5,"beats":0.5,"speed":0.25,"fx":["zin","rgb"]},
+  {"clip":"C007","src":2,"beats":0.5,"speed":0.25,"fx":["zin"]},{"clip":"C015","src":4,"beats":0.5,"speed":0.25,"fx":["zin","rgb"]},
+  {"clip":"C008","src":3.5,"beats":0.5,"speed":0.25,"fx":["zin"]},{"clip":"C014","src":5.5,"beats":0.5,"speed":0.25,"fx":["zin","rgb"]},
+  {"clip":"C016","src":1,"beats":0.5,"speed":0.25,"fx":["zin"]},{"clip":"C009","src":2.5,"beats":0.5,"speed":0.25,"fx":["zin"]}]},
+ {"kind":"voice","bars":4,"voice":"L1","shots":[{"clip":"C011","src":4,"beats":8,"speed":1,"fx":["push","shake"]},{"clip":"C013","src":2,"beats":4,"zoom":1.15},{"clip":"C010","src":2,"beats":4,"fx":["push"]}]},
+ {"kind":"title","bars":2,"shots":[{"clip":"C006","src":5,"beats":8,"speed":2}]},
+ {"kind":"showcase","bars":6,"shots":[
+  {"clip":"C003","src":2.5,"beats":2,"speed":1,"zoom":1.2,"fx":["zin"]},{"clip":"C004","src":1,"beats":1,"zoom":1.3,"fx":["whip"]},
+  {"clip":"C004","src":6.5,"beats":1,"zoom":1.2,"fx":["zin"]},{"clip":"C005","src":12.35,"beats":4,"speed":2,"zoom":1.7,"cx":0.58,"cy":0.47,"fx":["zin"]},
+  {"clip":"C006","src":5.5,"beats":2,"fx":["whip"]},{"clip":"C007","src":1,"beats":2,"speed":2,"fx":["zin"]},
+  {"clip":"C008","src":7.4,"beats":2,"zoom":1.4,"cx":0.45,"cy":0.42},{"clip":"C002","src":0.4,"beats":2,"speed":2,"fx":["zin"]},
+  {"clip":"C001","src":0.3,"beats":2,"speed":1},{"clip":"C009","src":0.4,"beats":2,"fx":["whip"]},{"clip":"C009","src":5.2,"beats":4,"fx":["push"]}]},
+ {"kind":"voice","bars":3,"voice":"L2","shots":[{"clip":"C011","src":2,"beats":4,"fx":["push"]},{"clip":"C013","src":1.2,"beats":4,"zoom":1.15},{"clip":"C010","src":9,"beats":4,"fx":["push"]}]},
+ {"kind":"showcase","bars":4,"shots":[
+  {"clip":"C014","src":0.2,"beats":2,"speed":2,"fx":["zin"]},{"clip":"C012","src":8.5,"beats":2,"fx":["whip"]},{"clip":"C015","src":3.5,"beats":2,"zoom":1.2},
+  {"clip":"C014","src":12,"beats":2,"fx":["zin"]},{"clip":"C010","src":1,"beats":2,"fx":["zin"]},{"clip":"C017","src":0.5,"beats":2,"fx":["whip"]},
+  {"clip":"C016","src":2,"beats":2,"fx":["zin"]},{"clip":"C018","src":2.5,"beats":2}]},
+ {"kind":"voice","bars":3,"voice":"L3","shots":[{"clip":"C011","src":13.5,"beats":4,"fx":["push"]},{"clip":"C014","src":5,"beats":4,"speed":2,"fx":["zin"]},{"clip":"C015","src":11.5,"beats":4,"fx":["push"]}]},
+ {"kind":"showcase","bars":5,"text":[{"at_beat":10,"stagger_beats":2,"lines":[{"text":"LET YOUR","style":"sans"},{"text":"LIGHT","style":"key"},{"text":"so shine","style":"italic"}]}],"shots":[
+  {"clip":"C016","src":2,"beats":2,"fx":["zin"]},{"clip":"C018","src":2.5,"beats":2,"fx":["whip"]},{"clip":"C003","src":18,"beats":4,"speed":2,"zoom":1.7,"cy":0.42,"fx":["zin"]},
+  {"clip":"C007","src":24.5,"beats":2},{"clip":"C008","src":3,"beats":2,"zoom":1.4,"cx":0.45,"cy":0.45,"fx":["shake"]},
+  {"clip":"C005","src":12.45,"beats":4,"speed":2,"zoom":1.7,"cx":0.58,"cy":0.47,"fx":["zin"]},{"clip":"C016","src":4,"beats":4,"fx":["push"]}]},
+ {"kind":"end","bars":2,"shots":[{"clip":"C018","src":1,"beats":8}]}]}
