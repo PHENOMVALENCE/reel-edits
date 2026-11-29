@@ -5,8 +5,8 @@ export default function manifest() {
     description: 'Turn short clips and photos into polished vertical reels.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0e0d12',
-    theme_color: '#0e0d12',
+    background_color: '#09080d',
+    theme_color: '#09080d',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

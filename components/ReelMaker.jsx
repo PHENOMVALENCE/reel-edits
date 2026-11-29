@@ -46,6 +46,7 @@ export default function ReelMaker() {
   const counters = useRef({ C: 0, P: 0 });
   const abort = useRef(null);
   const fileStore = useRef(new Map());
+  const sideRef = useRef(null);
   const [projectId] = useState(() => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())));
   const context = useRef(null);
   if (!context.current) context.current = newProjectContext(projectId);
@@ -157,6 +158,7 @@ export default function ReelMaker() {
       setTimeline(result.timeline);
       setNotes(result.notes);
       if (extra.revision) setRevision('');
+      if (window.matchMedia?.('(max-width: 959px)').matches) sideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       setNotes([e.message]);
     }
@@ -291,208 +293,263 @@ export default function ReelMaker() {
   }
 
   const footage = assets.reduce((n, a) => n + (a.kind === 'video' ? a.durationFrames / FPS : 3), 0);
+  const showStages = Object.keys(stages).length > 0;
+  const stagesDone = STAGES.filter((st) => ['done', 'skipped', 'fallback'].includes(stages[st.id]?.status)).length;
+  const thin = assets.length > 0 && footage < target * 1.3;
+  const pickFiles = (e) => { addFiles(e.target.files); e.target.value = ''; };
 
   return (
-    <main className="app">
-      <header className="top">
-        <h1>Reel Edits</h1>
-        <p>Clips and photos in, a polished 1–2 minute reel out. Claude plans the edit; the video renders on your phone.</p>
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo" aria-hidden="true"><i /></span>
+          <div>
+            <b>Reel Edits</b>
+            <small>Clips in, a polished 1–2 minute reel out</small>
+          </div>
+        </div>
+        <span className={claudeOn ? 'mode on' : 'mode'}>{claudeOn ? '✦ Claude editor' : 'Free planner'}</span>
       </header>
 
-      <section className="card">
-        <h2><span>1</span> Footage</h2>
-        <label className="pick">
-          <input type="file" accept="video/*,image/*" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
-          + Add clips and photos
-        </label>
-        {assets.length > 0 && (
-          <>
-            <p className="hint">The first item is your hook. Reorder to tell the story. About {Math.round(footage)} s of material.</p>
-            <ul className="assets">
-              {assets.map((a, i) => (
-                <li key={a.id}>
-                  <img src={a.thumb} alt="" />
-                  <div className="meta">
-                    <b>{a.id}</b>
-                    <small>{a.kind === 'video' ? `${secs(a.durationFrames)} s` : 'photo'} · {a.orientation}</small>
-                  </div>
-                  <div className="row-actions">
-                    <button aria-label="Move up" onClick={() => moveAsset(i, -1)} disabled={i === 0}>↑</button>
-                    <button aria-label="Move down" onClick={() => moveAsset(i, 1)} disabled={i === assets.length - 1}>↓</button>
-                    <button aria-label="Remove" onClick={() => removeAsset(i)}>✕</button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+      <main className="workspace">
+        <div className="controls">
+          {!assets.length && (
+            <section className="hero">
+              <h1>Make a reel worth watching.</h1>
+              <p>Add your clips and photos. Reel Edits finds the hook, cuts to the beat, adds transitions and captions, and exports a 1080×1920 MP4 on your device.</p>
+            </section>
+          )}
 
-      <section className="card">
-        <h2><span>2</span> Music <em>optional</em></h2>
-        <label className="pick secondary">
-          <input type="file" accept="audio/*" onChange={(e) => { addMusic(e.target.files[0]); e.target.value = ''; }} />
-          {music ? `♪ ${music.name}` : '+ Add a music track'}
-        </label>
-        {music && <p className="hint">{music.bpm ? `${music.bpm} BPM · cuts will land on the beat.` : 'No clear beat found.'} <button className="link" onClick={() => setMusic(null)}>Remove</button></p>}
-        <p className="hint">Tip: skip this and add a trending sound in Instagram or TikTok when you post. That avoids music licensing.</p>
-      </section>
-
-      <AiPanel api={api} settings={settings} setSettings={setSettings} status={status} setStatus={setStatus} usage={usage} refreshUsage={refreshUsage} projectId={projectId} />
-
-      <section className="card">
-        <h2><span>3</span> Style</h2>
-        <div className="chips">
-          {PRESET_IDS.map((id) => (
-            <button key={id} className={id === presetId ? 'chip on' : 'chip'} onClick={() => setPresetId(id)}>
-              <b>{PRESETS[id].label}</b>
-              <small>{PRESETS[id].description}</small>
-            </button>
-          ))}
-        </div>
-        <label className="field">
-          Length: <b>{target} s</b>
-          <input type="range" min={MIN_SECONDS} max={MAX_SECONDS} step={5} value={target} onChange={(e) => setTarget(Number(e.target.value))} />
-        </label>
-        <label className="field">Hook text <input value={title} maxLength={60} placeholder="e.g. 48 hours in Zanzibar" onChange={(e) => setTitle(e.target.value)} /></label>
-        <label className="field">Ending text <input value={endText} maxLength={60} placeholder="e.g. Follow for part 2" onChange={(e) => setEndText(e.target.value)} /></label>
-        <label className="field">What is the reel about? <textarea rows={2} value={brief} maxLength={1000} placeholder="e.g. Launch event for our new product. Hook on the reveal, end on the crowd." onChange={(e) => setBrief(e.target.value)} /></label>
-        <button className="primary" disabled={!assets.length || !!busy} onClick={() => makeReel()}>{claudeOn ? 'Make my reel with Claude' : 'Make my reel'}</button>
-        {Object.keys(stages).length > 0 && (
-          <ol className="stages">
-            {STAGES.map((st) => {
-              const cur = stages[st.id];
-              return <li key={st.id} className={cur?.status || 'waiting'}><b>{st.label}</b>{cur?.note ? <small>{cur.note}</small> : null}</li>;
-            })}
-          </ol>
-        )}
-      </section>
-
-      <details className="card manual">
-        <summary>Plan in the Claude app instead (copy and paste, no API key)</summary>
-        <ol className="steps">
-          <li><button className="secondary-btn" disabled={!assets.length || !!busy} onClick={shareForClaude}>Share footage sheet + prompt to Claude</button></li>
-          <li>Paste Claude&apos;s reply here:
-            <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder='{"title": "...", "shots": [...]}' />
-          </li>
-          <li><button className="secondary-btn" disabled={!reply.trim() || !assets.length} onClick={applyReply}>Apply Claude&apos;s plan</button></li>
-        </ol>
-      </details>
-
-      {busy && <p className="busy">{busy}</p>}
-      {notes.length > 0 && <ul className="notes">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-
-      {timeline && (
-        <section className="card">
-          <h2><span>4</span> Preview <em>{secs(timeline.durationInFrames)} s · {timeline.shots.length} shots</em></h2>
-          <div className="player">
-            <Player
-              component={Reel}
-              inputProps={inputProps}
-              durationInFrames={timeline.durationInFrames}
-              fps={FPS}
-              compositionWidth={WIDTH}
-              compositionHeight={HEIGHT}
-              style={{ width: '100%', aspectRatio: '9 / 16' }}
-              controls
-              acknowledgeRemotionLicense
-            />
-          </div>
-
-          {claudeOn && (
-            <div className="revise">
-              <label className="field">Ask Claude for changes
-                <input value={revision} maxLength={500} placeholder="e.g. Faster hook, end on the sunset, fewer flashes" onChange={(e) => setRevision(e.target.value)} />
+          <section className="card">
+            <div className="card-head"><span className="step">1</span><h2>Footage</h2><em>{assets.length ? `${assets.length} item${assets.length > 1 ? 's' : ''} · ${Math.round(footage)} s` : 'Clips and photos'}</em></div>
+            {!assets.length ? (
+              <label className="drop">
+                <input type="file" accept="video/*,image/*" multiple onChange={pickFiles} />
+                <span className="drop-icon" aria-hidden="true">+</span>
+                <b>Add clips and photos</b>
+                <small>Pick several at once. MP4, MOV, WebM, JPG or PNG.</small>
               </label>
-              <button className="secondary-btn" disabled={!revision.trim() || !!busy} onClick={() => makeReel({ revision, currentTimeline: timeline })}>Revise the edit</button>
-            </div>
-          )}
-
-          <label className="field">Captions
-            <select value={timeline.captionStyle?.style || 'none'} onChange={(e) => rebuild(timeline.shots, { captionStyle: { ...timeline.captionStyle, style: e.target.value } })}>
-              {Object.entries(CAPTION_STYLES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}
-            </select>
-          </label>
-          {timeline.captionStyle?.style !== 'none' && !timeline.captions?.length && <p className="hint">Captions appear when transcription is on and clips contain speech.</p>}
-
-          {claudeOn && sectionsOf(timeline).length > 1 && (
-            <details className="sections">
-              <summary>Re-cut one section with Claude</summary>
-              {sectionsOf(timeline).map((sec) => (
-                <div key={sec.id} className="section-row">
-                  <b>{sec.id}</b> <small>{secs(sec.frames)} s · {sec.indices.length} shots</small>
-                  <input value={sectionAsk[sec.id] || ''} maxLength={300} placeholder="What should change?" onChange={(e) => setSectionAsk((p) => ({ ...p, [sec.id]: e.target.value }))} />
-                  <button className="secondary-btn" disabled={!!busy} onClick={() => redoSection(sec.id)}>Re-cut</button>
-                </div>
-              ))}
-            </details>
-          )}
-
-          <details className="shots">
-            <summary>Edit shots</summary>
-            {Math.abs(timeline.durationInFrames - target * FPS) > 2 && (
-              <button className="secondary-btn" onClick={fitLength}>Fit back to {target} s</button>
+            ) : (
+              <>
+                <ul className="asset-grid">
+                  {assets.map((a, i) => (
+                    <li key={a.id} className="tile">
+                      <img src={a.thumb} alt="" />
+                      <span className={i === 0 ? 'badge hook' : 'badge'}>{i === 0 ? 'Hook' : a.id}</span>
+                      <span className="badge dur">{a.kind === 'video' ? `${secs(a.durationFrames)}s` : 'Photo'}</span>
+                      <div className="tile-actions">
+                        <button aria-label={`Move ${a.id} earlier`} onClick={() => moveAsset(i, -1)} disabled={i === 0}>‹</button>
+                        <button aria-label={`Remove ${a.id}`} onClick={() => removeAsset(i)}>✕</button>
+                        <button aria-label={`Move ${a.id} later`} onClick={() => moveAsset(i, 1)} disabled={i === assets.length - 1}>›</button>
+                      </div>
+                    </li>
+                  ))}
+                  <li className="tile add">
+                    <label>
+                      <input type="file" accept="video/*,image/*" multiple onChange={pickFiles} />
+                      <span aria-hidden="true">+</span>
+                      <small>Add more</small>
+                    </label>
+                  </li>
+                </ul>
+                <p className="hint">The first tile opens the reel. Use ‹ › to tell the story in order.</p>
+                {thin && <p className="hint warn">About {Math.round(footage)} s of material for a {target} s reel. More footage gives the edit room to pick the best moments.</p>}
+              </>
             )}
-            <ol>
-              {timeline.shots.map((s, i) => (
-                <li key={i}>
-                  <img src={assetMap[s.assetId]?.thumb} alt="" />
-                  <div className="shot-body">
-                    <div className="shot-head">
-                      <b>{s.assetId}{s.section ? <small> · {s.section}</small> : null}</b>
-                      <span>
-                        <button onClick={() => editShots((x) => { x[i].frames -= 8; })}>−</button>
-                        {secs(s.frames)} s
-                        <button onClick={() => editShots((x) => { x[i].frames += 8; })}>+</button>
-                      </span>
-                    </div>
-                    <select value={s.effect} onChange={(e) => editShots((x) => { x[i].effect = e.target.value; })}>
-                      {Object.entries(EFFECTS).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
-                    </select>
-                    {i < timeline.shots.length - 1 && (
-                      <select value={s.transition} onChange={(e) => editShots((x) => { x[i].transition = e.target.value; })}>
-                        {Object.entries(TRANSITIONS).map(([id, t]) => <option key={id} value={id}>→ {t.label}</option>)}
-                      </select>
-                    )}
-                    <div className="row-actions">
-                      <button onClick={() => editShots((x) => { if (i > 0) [x[i - 1], x[i]] = [x[i], x[i - 1]]; })} disabled={i === 0}>↑</button>
-                      <button onClick={() => editShots((x) => { if (i < x.length - 1) [x[i + 1], x[i]] = [x[i], x[i + 1]]; })} disabled={i === timeline.shots.length - 1}>↓</button>
-                      <button onClick={() => editShots((x) => { x.splice(i, 1); })} disabled={timeline.shots.length < 2}>✕</button>
-                    </div>
-                  </div>
-                </li>
+          </section>
+
+          <section className="card">
+            <div className="card-head"><span className="step">2</span><h2>Music</h2><em>Optional</em></div>
+            <label className="music-row">
+              <input type="file" accept="audio/*" onChange={(e) => { addMusic(e.target.files[0]); e.target.value = ''; }} />
+              <span className="music-icon" aria-hidden="true">♪</span>
+              <span className="music-text">
+                <b>{music ? music.name : 'Add a music track'}</b>
+                <small>{music ? (music.bpm ? `${music.bpm} BPM · cuts land on the beat` : 'No steady beat found') : 'Or skip it and add a trending sound when you post.'}</small>
+              </span>
+              {music ? <button className="icon-btn" aria-label="Remove music" onClick={(e) => { e.preventDefault(); setMusic(null); }}>✕</button> : <span className="chev" aria-hidden="true">›</span>}
+            </label>
+          </section>
+
+          <AiPanel api={api} settings={settings} setSettings={setSettings} status={status} setStatus={setStatus} usage={usage} refreshUsage={refreshUsage} projectId={projectId} />
+
+          <section className="card">
+            <div className="card-head"><span className="step">3</span><h2>Style</h2><em>{PRESETS[presetId].label} · {target} s</em></div>
+            <div className="presets">
+              {PRESET_IDS.map((id) => (
+                <button key={id} className={id === presetId ? 'preset on' : 'preset'} onClick={() => setPresetId(id)} aria-pressed={id === presetId}>
+                  <span className={`swatch ${id}`} aria-hidden="true" />
+                  <b>{PRESETS[id].label}</b>
+                  <small>{PRESETS[id].description}</small>
+                </button>
               ))}
+            </div>
+            <div className="length">
+              <div className="length-head"><span>Length</span><b>{target} s</b></div>
+              <input type="range" min={MIN_SECONDS} max={MAX_SECONDS} step={5} value={target} onChange={(e) => setTarget(Number(e.target.value))} aria-label="Reel length in seconds" />
+              <div className="ticks" aria-hidden="true"><span>60 s</span><span>90 s</span><span>120 s</span></div>
+            </div>
+            <div className="field-row">
+              <label className="field">Hook text <input value={title} maxLength={60} placeholder="48 hours in Zanzibar" onChange={(e) => setTitle(e.target.value)} /></label>
+              <label className="field">Ending text <input value={endText} maxLength={60} placeholder="Follow for part 2" onChange={(e) => setEndText(e.target.value)} /></label>
+            </div>
+            <label className="field">What is the reel about? <textarea rows={2} value={brief} maxLength={1000} placeholder="Launch event for our new product. Hook on the reveal, end on the crowd." onChange={(e) => setBrief(e.target.value)} /></label>
+          </section>
+
+          <details className="card manual">
+            <summary>Plan in the Claude app instead <em>copy and paste, no API key</em></summary>
+            <ol className="steps">
+              <li><button className="secondary-btn" disabled={!assets.length || !!busy} onClick={shareForClaude}>Share footage sheet and prompt</button></li>
+              <li>Paste Claude&apos;s reply:
+                <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder='{"title": "...", "shots": [...]}' />
+              </li>
+              <li><button className="secondary-btn" disabled={!reply.trim() || !assets.length} onClick={applyReply}>Apply the plan</button></li>
             </ol>
           </details>
-        </section>
-      )}
 
-      {timeline && (
-        <section className="card">
-          <h2><span>5</span> Export</h2>
-          {render.status === 'idle' && <button className="primary" onClick={exportReel}>Export MP4 (1080×1920)</button>}
-          {render.status === 'rendering' && (
-            <>
-              <progress value={render.progress} max={1} />
-              <p className="hint">{Math.round(render.progress * 100)}%{render.eta ? ` · about ${Math.ceil(render.eta / 1000)} s left` : ''}. Keep this screen open.</p>
-              <button className="secondary-btn" onClick={() => abort.current?.abort()}>Cancel</button>
-            </>
+          {assets.length > 0 && <div className="cta-bar">
+            {busy && <p className="busy"><span className="spinner" aria-hidden="true" />{busy}</p>}
+            <button className="primary" disabled={!assets.length || !!busy} onClick={() => makeReel()}>
+              {timeline ? (claudeOn ? 'Re-edit with Claude' : 'Make it again') : claudeOn ? '✦ Make my reel with Claude' : 'Make my reel'}
+            </button>
+          </div>}
+        </div>
+
+        <aside className="side" ref={sideRef}>
+          {showStages && (
+            <section className="card progress-card">
+              <div className="card-head"><h2>Progress</h2><em>{stagesDone}/{STAGES.length}</em></div>
+              <div className="meter" aria-hidden="true"><i style={{ width: `${(stagesDone / STAGES.length) * 100}%` }} /></div>
+              <ol className="stages">
+                {STAGES.map((st) => {
+                  const cur = stages[st.id];
+                  return <li key={st.id} className={cur?.status || 'waiting'}><b>{st.label}</b>{cur?.note ? <small>{cur.note}</small> : null}</li>;
+                })}
+              </ol>
+            </section>
           )}
-          {render.status === 'done' && (
-            <>
-              <video className="result" src={render.url} controls playsInline />
-              <button className="primary" onClick={shareVideo}>Save or share</button>
-              <button className="secondary-btn" onClick={() => setRender({ status: 'idle' })}>Export again</button>
-            </>
+
+          {notes.length > 0 && <ul className="notes">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+
+          {!timeline && (
+            <section className="card placeholder">
+              <div className="phone empty"><span>Your reel shows up here</span></div>
+            </section>
           )}
-          {render.status === 'error' && (
-            <>
-              <p className="error">{render.error}</p>
-              <button className="secondary-btn" onClick={() => setRender({ status: 'idle' })}>Try again</button>
-            </>
+
+          {timeline && (
+            <section className="card">
+              <div className="card-head"><span className="step">4</span><h2>Preview</h2><em>{secs(timeline.durationInFrames)} s · {timeline.shots.length} shots</em></div>
+              <div className="phone">
+                <Player
+                  component={Reel}
+                  inputProps={inputProps}
+                  durationInFrames={timeline.durationInFrames}
+                  fps={FPS}
+                  compositionWidth={WIDTH}
+                  compositionHeight={HEIGHT}
+                  style={{ width: '100%', aspectRatio: '9 / 16' }}
+                  controls
+                  acknowledgeRemotionLicense
+                />
+              </div>
+
+              {claudeOn && (
+                <div className="revise">
+                  <label className="field">Ask Claude for changes
+                    <input value={revision} maxLength={500} placeholder="Faster hook, end on the sunset, fewer flashes" onChange={(e) => setRevision(e.target.value)} />
+                  </label>
+                  <button className="secondary-btn" disabled={!revision.trim() || !!busy} onClick={() => makeReel({ revision, currentTimeline: timeline })}>Revise the edit</button>
+                </div>
+              )}
+
+              <label className="field">Captions
+                <select value={timeline.captionStyle?.style || 'none'} onChange={(e) => rebuild(timeline.shots, { captionStyle: { ...timeline.captionStyle, style: e.target.value } })}>
+                  {Object.entries(CAPTION_STYLES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}
+                </select>
+              </label>
+              {timeline.captionStyle?.style !== 'none' && !timeline.captions?.length && <p className="hint">Captions appear when transcription is on and clips contain speech.</p>}
+
+              {claudeOn && sectionsOf(timeline).length > 1 && (
+                <details className="fold">
+                  <summary>Re-cut one section with Claude</summary>
+                  {sectionsOf(timeline).map((sec) => (
+                    <div key={sec.id} className="section-row">
+                      <b>{sec.id}</b> <small>{secs(sec.frames)} s · {sec.indices.length} shots</small>
+                      <input value={sectionAsk[sec.id] || ''} maxLength={300} placeholder="What should change?" onChange={(e) => setSectionAsk((p) => ({ ...p, [sec.id]: e.target.value }))} />
+                      <button className="secondary-btn" disabled={!!busy} onClick={() => redoSection(sec.id)}>Re-cut {sec.id}</button>
+                    </div>
+                  ))}
+                </details>
+              )}
+
+              <details className="fold shots">
+                <summary>Edit shots <em>{timeline.shots.length}</em></summary>
+                {Math.abs(timeline.durationInFrames - target * FPS) > 2 && (
+                  <button className="secondary-btn" onClick={fitLength}>Fit back to {target} s</button>
+                )}
+                <ol>
+                  {timeline.shots.map((s, i) => (
+                    <li key={i}>
+                      <img src={assetMap[s.assetId]?.thumb} alt="" />
+                      <div className="shot-body">
+                        <div className="shot-head">
+                          <b>{s.assetId}{s.section ? <small> · {s.section}</small> : null}</b>
+                          <span className="stepper">
+                            <button aria-label="Shorter" onClick={() => editShots((x) => { x[i].frames -= 8; })}>−</button>
+                            {secs(s.frames)} s
+                            <button aria-label="Longer" onClick={() => editShots((x) => { x[i].frames += 8; })}>+</button>
+                          </span>
+                        </div>
+                        <select value={s.effect} onChange={(e) => editShots((x) => { x[i].effect = e.target.value; })}>
+                          {Object.entries(EFFECTS).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
+                        </select>
+                        {i < timeline.shots.length - 1 && (
+                          <select value={s.transition} onChange={(e) => editShots((x) => { x[i].transition = e.target.value; })}>
+                            {Object.entries(TRANSITIONS).map(([id, t]) => <option key={id} value={id}>→ {t.label}</option>)}
+                          </select>
+                        )}
+                        <div className="row-actions">
+                          <button aria-label="Move earlier" onClick={() => editShots((x) => { if (i > 0) [x[i - 1], x[i]] = [x[i], x[i - 1]]; })} disabled={i === 0}>↑</button>
+                          <button aria-label="Move later" onClick={() => editShots((x) => { if (i < x.length - 1) [x[i + 1], x[i]] = [x[i], x[i + 1]]; })} disabled={i === timeline.shots.length - 1}>↓</button>
+                          <button aria-label="Delete shot" onClick={() => editShots((x) => { x.splice(i, 1); })} disabled={timeline.shots.length < 2}>✕</button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </section>
           )}
-        </section>
-      )}
-    </main>
+
+          {timeline && (
+            <section className="card">
+              <div className="card-head"><span className="step">5</span><h2>Export</h2><em>1080×1920 · 30 fps MP4</em></div>
+              {render.status === 'idle' && <button className="primary" onClick={exportReel}>Export MP4</button>}
+              {render.status === 'rendering' && (
+                <>
+                  <div className="meter big" aria-hidden="true"><i style={{ width: `${Math.round(render.progress * 100)}%` }} /></div>
+                  <p className="hint">{Math.round(render.progress * 100)}%{render.eta ? ` · about ${Math.ceil(render.eta / 1000)} s left` : ''}. Keep this screen open.</p>
+                  <button className="secondary-btn" onClick={() => abort.current?.abort()}>Cancel</button>
+                </>
+              )}
+              {render.status === 'done' && (
+                <>
+                  <video className="result" src={render.url} controls playsInline />
+                  <button className="primary" onClick={shareVideo}>Save or share</button>
+                  <button className="secondary-btn" onClick={() => setRender({ status: 'idle' })}>Export again</button>
+                </>
+              )}
+              {render.status === 'error' && (
+                <>
+                  <p className="error">{render.error}</p>
+                  <button className="secondary-btn" onClick={() => setRender({ status: 'idle' })}>Try again</button>
+                </>
+              )}
+            </section>
+          )}
+        </aside>
+      </main>
+    </div>
   );
 }

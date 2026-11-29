@@ -69,23 +69,28 @@ export default function AiPanel({ api, settings, setSettings, status, setStatus,
 
   return (
     <section className="card">
-      <h2><span>✦</span> Claude <em className={`status ${dot}`}>● {STATE_LABEL[state]}</em></h2>
+      <div className="card-head"><span className="step ai">✦</span><h2>Claude</h2><em className={`status ${dot}`}><i />{STATE_LABEL[state]}</em></div>
 
       {state === 'not_configured' && (
-        <p className="hint">Add <code>ANTHROPIC_API_KEY</code> to the server environment (<code>.env.local</code> locally, project secrets when deployed) and restart. Until then the free planner makes every reel.</p>
+        <div className="callout">
+          <b>The free planner is making your reels.</b>
+          <span>To let Claude edit, add <code>ANTHROPIC_API_KEY</code> to the server environment (<code>.env.local</code> locally, project settings when deployed) and restart.</span>
+        </div>
       )}
-      {status?.openApiBlocked && <p className="error">AI routes are off in production until <code>REEL_ACCESS_TOKEN</code> is set on the server.</p>}
+      {status?.openApiBlocked && <p className="error">AI features are off in production until <code>REEL_ACCESS_TOKEN</code> is set on the server.</p>}
       {status?.configured && (
-        <p className="hint">Credential: {status.credential === 'workload_identity' ? 'workload identity (short-lived tokens)' : 'Claude API key'}, held on the server.</p>
+        <p className="hint">Using a {status.credential === 'workload_identity' ? 'workload identity token' : 'Claude API key'} held on the server.</p>
       )}
 
-      <div className="ai-row">
-        <button className="secondary-btn" disabled={!status?.configured || state === 'loading'} onClick={test}>Test connection</button>
-        <label className="switch">
-          <input type="checkbox" checked={settings.useClaude && Boolean(status?.configured)} disabled={!status?.configured} onChange={(e) => setSettings({ ...settings, useClaude: e.target.checked })} />
-          Use Claude to edit
-        </label>
-      </div>
+      {status?.configured && (
+        <div className="ai-row">
+          <button className="secondary-btn" disabled={state === 'loading'} onClick={test}>Test connection</button>
+          <label className="switch">
+            <input type="checkbox" checked={settings.useClaude} onChange={(e) => setSettings({ ...settings, useClaude: e.target.checked })} />
+            Use Claude to edit
+          </label>
+        </div>
+      )}
       {msg && <p className="hint">{msg}</p>}
 
       {status?.accessTokenRequired && (
@@ -111,14 +116,16 @@ export default function AiPanel({ api, settings, setSettings, status, setStatus,
         </>
       )}
 
-      <label className="field">Transcription (for captions and speech-aware cuts)
-        <select value={settings.transcription ?? transcribers?.default ?? 'none'} onChange={(e) => setSettings({ ...settings, transcription: e.target.value })}>
-          <option value="none">Off</option>
-          {(transcribers?.providers || []).map((p) => (
-            <option key={p.id} value={p.id} disabled={!p.available}>{p.label}{p.available ? (p.costPerMinute ? ` · $${p.costPerMinute}/min` : ' · free') : ' · not configured'}</option>
-          ))}
-        </select>
-      </label>
+      {(transcribers?.providers || []).some((p) => p.available) && (
+        <label className="field">Transcription (for captions and speech-aware cuts)
+          <select value={settings.transcription ?? transcribers?.default ?? 'none'} onChange={(e) => setSettings({ ...settings, transcription: e.target.value })}>
+            <option value="none">Off</option>
+            {transcribers.providers.map((p) => (
+              <option key={p.id} value={p.id} disabled={!p.available}>{p.label}{p.available ? (p.costPerMinute ? ` · $${p.costPerMinute}/min` : ' · free') : ' · not configured'}</option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {usage && (
         <details className="usage">
