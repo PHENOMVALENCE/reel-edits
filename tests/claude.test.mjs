@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { claudeCredentials } from '../lib/server/config.js';
-import { createClaudeClient, connectionStatus, resolveModel, callStructured, ClaudeError } from '../lib/server/claude/provider.js';
+import { createClaudeClient, connectionStatus, resolveModel, callStructured, ClaudeError, classifyError } from '../lib/server/claude/provider.js';
 import { reviewEdit, planEdit } from '../lib/server/claude/editorAgent.js';
 import { parseAgentInput } from '../lib/server/agentInput.js';
 import { MemoryStore } from '../lib/server/usage/store.js';
@@ -121,6 +121,14 @@ test('failed requests map to clear errors and are logged at zero cost', async ()
   }
   const { client: c } = client([() => apiError(400, 'invalid_request_error', 'Your credit balance is too low to access the Anthropic API.')]);
   await assert.rejects(planEdit(ctxBase, { client: c, store: new MemoryStore(), config: testConfig() }), (e) => e.code === 'billing');
+});
+
+test('app errors keep their own status instead of becoming a 500', () => {
+  const guard = Object.assign(new Error('blocked'), { status: 403, code: 'open_api_blocked' });
+  const input = Object.assign(new Error('bad'), { status: 400, code: 'bad_request' });
+  assert.equal(classifyError(guard).status, 403);
+  assert.equal(classifyError(input).code, 'bad_request');
+  assert.equal(classifyError(new Error('boom')).status, 500);
 });
 
 test('a refusal stops the step instead of returning a partial plan', async () => {
