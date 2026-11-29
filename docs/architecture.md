@@ -13,6 +13,8 @@ flowchart TD
   W --> D["Verify and deliver MP4"]
 ```
 
+The diagram above is the planned server path for the phone app. The unattended worker that exists today is `pipeline/` (Python + FFmpeg, directed by Claude Code); its flow, validation rules and output checks are described in [pipeline.md](pipeline.md). It shares this page's principles: a validated, versioned timeline (EDL revisions in `plans/`), allow-listed effects, frame-exact durations, verified outputs, and no shell interpolation of file names.
+
 ## Product flow
 
 1. Create a project, set the intended mood and audience, choose a 60–120 second target, and upload photos and short clips. An optional brief identifies the hook, key shots, message, and call to action.

@@ -1,0 +1,123 @@
+{
+  "name": "Kingdom: The Light of the World",
+  "target_seconds": 64,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "brief": "Sunday service highlight for Crosslife Mission Network, sermon 'Kingdom: The Light of the World'. Show the service in order; end with location and time.",
+  "music": "music/song.mp3",
+  "voices": [
+    {
+      "id": "sermon",
+      "audio": "voice/sermon.m4a",
+      "transcript": "voice/sermon.srt"
+    }
+  ],
+  "style": {
+    "grade": "warm-moody",
+    "accent": [
+      249,
+      222,
+      16
+    ],
+    "target_luma": 78,
+    "allow_fx": [
+      "zin",
+      "whip",
+      "shake",
+      "push",
+      "blur",
+      "dark",
+      "rgb",
+      "spin"
+    ],
+    "montage_only_fx": [
+      "rgb",
+      "spin"
+    ]
+  },
+  "brand": {
+    "watermark": "brand/logo_icon.png",
+    "watermark_text": "CROSSLIFE",
+    "title_image": "brand/title_alpha.png",
+    "title_text": "",
+    "presenter": "Crosslife Mission Network",
+    "end_card": {
+      "logo": "brand/logo_white.png",
+      "pills": [
+        {
+          "icon": "pin",
+          "lines": [
+            "Kinondoni Manyanya,",
+            "Eastern Star Complex"
+          ]
+        },
+        {
+          "icon": "clock",
+          "lines": [
+            "10AM – 02PM"
+          ]
+        }
+      ],
+      "cta": "Join us this Sunday"
+    }
+  },
+  "claude": {
+    "model": "",
+    "max_turns": 12,
+    "review_passes": 1,
+    "timeout_s": 900,
+    "binary": "claude"
+  },
+  "watch": {
+    "poll_s": 10,
+    "settle_s": 120
+  },
+  "voice_lines": [
+    {
+      "id": "L1",
+      "source": "sermon",
+      "start": 4632.82,
+      "end": 4653.12,
+      "text": "People of God, you are the light of the world. The world is waiting for you.",
+      "emphasis": [
+        "God",
+        "light",
+        "world",
+        "waiting"
+      ]
+    },
+    {
+      "id": "L2",
+      "source": "sermon",
+      "start": 4672.2,
+      "end": 4688.7,
+      "text": "But he said you are right now the light of the world.",
+      "emphasis": [
+        "right",
+        "now",
+        "light",
+        "world"
+      ]
+    },
+    {
+      "id": "L3",
+      "source": "sermon",
+      "start": 5479.1,
+      "end": 5494.31,
+      "text": "Arise and shine for your light has come.",
+      "emphasis": [
+        "arise",
+        "shine",
+        "light",
+        "come"
+      ]
+    }
+  ],
+  "flash_words": [
+    "WORSHIP",
+    "WORD",
+    "PRAYER",
+    "FELLOWSHIP"
+  ]
+}

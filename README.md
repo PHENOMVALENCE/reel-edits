@@ -22,6 +22,18 @@ Rendering runs in the browser. With a Claude API key on the server, Claude edits
 | Transcription | Whisper API or local whisper.cpp (`lib/server/transcription/`) | $0.006/min or free |
 | Preview and export | Remotion Player and `@remotion/web-renderer` (WebCodecs) | Free under the Remotion Free License |
 
+## Automated pipeline (Claude Code on your subscription)
+
+For a folder that keeps filling with clips (a team filming a service or an event), `pipeline/` runs the whole edit unattended. Claude Code, signed in with your own Claude Pro/Max/Team plan, reviews contact sheets of every clip, plans a beat-synced edit with a montage hook, the speaker's strongest lines, a title slam on the music's drop and the event in order, then critiques its own draft. The worker renders it with slow motion, kinetic type, word-by-word speaker captions, a ducked soundtrack and a branded end card.
+
+```sh
+pip install -e "./pipeline[align]"
+reel new ~/reels/sunday && cp ~/Downloads/*.mp4 ~/reels/sunday/inbox/
+reel watch ~/reels/sunday      # re-edits whenever new clips settle
+```
+
+See [docs/pipeline.md](docs/pipeline.md) for setup, subscription login, configuration, the EDL format and running it as a service.
+
 ## Use it on your phone
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub, choose **Add New → Project**, import `PHENOMVALENCE/reel-edits`, and click **Deploy**. For Claude editing, add `ANTHROPIC_API_KEY` and `REEL_ACCESS_TOKEN` as environment variables (see `.env.example`); without them the free planner is used.
@@ -61,9 +73,11 @@ npm run build      # production build
 | `lib/aiPlan.js` | Copy-paste prompt builder and reply parser |
 | `lib/media.js` | File probing, thumbnails, contact sheet |
 | `lib/catalog.js`, `lib/presets.js` | Allowed transitions and effects, style presets |
+| `pipeline/` | Python worker: inbox ingest, Claude Code director, beat-grid planner, renderer, mixer (see `pipeline/README.md`) |
 
 ## Documentation
 
+- [Claude reel pipeline](docs/pipeline.md) covers the unattended worker driven by Claude Code on your subscription.
 - [Claude integration](docs/claude-integration.md) covers the editorial agent, credentials, transcription, budgets and monthly API credits.
 - [Research and decisions](docs/research.md) covers video tooling, reference links, AI APIs, compute, and costs.
 - [Pipeline architecture](docs/architecture.md) defines the asset, style, timeline, and render boundaries.

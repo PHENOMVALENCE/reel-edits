@@ -1,6 +1,13 @@
 # Claude integration
 
-Claude is the editorial brain of Reel Edits. It is called only from the Next.js server, through the official Anthropic SDK (`@anthropic-ai/sdk`), with your own API credentials and billing.
+Claude is the editorial brain of Reel Edits in two places:
+
+| Surface | How Claude is called | Credential |
+| --- | --- | --- |
+| Phone app (this page) | Next.js server routes through the Anthropic SDK | API key or Workload Identity Federation |
+| Reel pipeline ([pipeline.md](pipeline.md)) | The unmodified Claude Code CLI in headless mode (`claude -p`) on your own machine | Your own Claude subscription login, or an API key |
+
+The rest of this page covers the phone app. In the app, Claude is called only from the Next.js server, through the official Anthropic SDK (`@anthropic-ai/sdk`), with your own API credentials and billing.
 
 ## Pipeline
 
@@ -38,7 +45,7 @@ The Opus/Fable/Sonnet 5.x models are called with server-side refusal fallbacks (
 ## Credentials
 
 - `ANTHROPIC_API_KEY`, or Workload Identity Federation (`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_IDENTITY_TOKEN_FILE`) for short-lived tokens.
-- The credential is passed to the SDK explicitly, so `ANTHROPIC_AUTH_TOKEN`, OAuth profiles on disk and Claude.ai sessions are never used. The app never asks for or stores Claude.ai session tokens, and there is no subscription-token workaround.
+- The credential is passed to the SDK explicitly, so `ANTHROPIC_AUTH_TOKEN`, OAuth profiles on disk and Claude.ai sessions are never used. The app never asks for or stores Claude.ai session tokens, and there is no subscription-token workaround. The app may serve other people, so it stays on API credentials. The separate reel pipeline uses a subscription legitimately because the subscriber runs the official Claude Code CLI for their own reels; see [pipeline.md](pipeline.md#connecting-your-claude-subscription).
 - Server modules live in `lib/server/` and throw if bundled for the browser. Routes return only the credential *type*.
 - `REEL_ACCESS_TOKEN` is an app password for the AI routes. In production the routes refuse to run without it unless `REEL_ALLOW_OPEN_API=1`, so a public URL can't spend your credits.
 

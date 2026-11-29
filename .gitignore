@@ -9,3 +9,10 @@ npm-debug.log*
 /media/
 /renders/
 /.data/
+
+# reel pipeline
+__pycache__/
+*.egg-info/
+/pipeline/.pytest_cache/
+/projects/
+.reel.lock

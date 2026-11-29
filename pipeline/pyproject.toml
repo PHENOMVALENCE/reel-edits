@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reelpipe"
+version = "0.1.0"
+description = "Claude-directed pipeline that turns a stream of raw 10–20 s clips into a finished 9:16 highlight reel."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "opencv-python-headless>=4.9",
+  "pillow>=10.2",
+]
+
+[project.optional-dependencies]
+# Word-level caption timing by forced alignment of a transcript you supply.
+align = ["pocketsphinx>=5.0"]
+# Local speech-to-text when you have no transcript (downloads a Whisper model on first use).
+transcribe = ["faster-whisper>=1.0"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+reel = "reelpipe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["reelpipe*"]
+
+[tool.setuptools.package-data]
+reelpipe = ["assets/fonts/*", "assets/grades/*", "director/*.md", "director/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: renders real video (deselect with -m 'not slow')"]
